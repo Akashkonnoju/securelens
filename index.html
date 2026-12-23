@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SecureLens is a privacy-first HTTP response header configuration auditor. Review your own website's headers and export a defensive report.">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>SecureLens — Website security header auditor</title>
+<link rel="stylesheet" href="styles.css"><script src="engine.js" defer></script><script src="app.js" defer></script>
+</head><body>
+<header><div class="brand"><span class="mark" aria-hidden="true">SL</span><div><strong>SecureLens</strong><span>Security configuration auditor</span></div></div><a class="navlink" href="#methodology">Methodology ↗</a></header>
+<main>
+<section class="hero"><div><p class="eyebrow"><span class="dot"></span> LOCAL ANALYSIS · NO ACCOUNT REQUIRED</p><h1>See your website's<br><em>security posture.</em></h1><p class="intro">Audit HTTP response headers, discover configuration gaps and turn findings into actionable improvements.</p></div><div class="hero-visual" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="shield"><span>✓</span></div><div class="scanline"></div></div></section>
+<div class="workspace">
+<section class="panel input-panel"><div class="panel-title"><div><p class="eyebrow">INPUT</p><h2>Analyze a response</h2></div><button class="subtle" id="load-demo" type="button">Load example</button></div>
+<p class="muted">For a site you own or have permission to assess. Paste one response header block from your browser's Network panel or the local checker.</p>
+<label for="target">Website label <span>(optional)</span></label><input id="target" placeholder="Example: my-site.example" maxlength="160" autocomplete="off">
+<label for="scheme">Response captured over</label><select id="scheme"><option value="unknown">Unknown</option><option value="https">HTTPS</option><option value="http">HTTP</option></select>
+<label for="headers">HTTP response headers</label><textarea id="headers" spellcheck="false" maxlength="65536" placeholder="HTTP/1.1 200 OK&#10;Strict-Transport-Security: max-age=31536000&#10;X-Content-Type-Options: nosniff"></textarea>
+<p class="hint">Remove confidential information, especially cookie values, before pasting. Input stays in this page.</p>
+<div class="actions"><button class="primary" id="analyze" type="button">Analyze headers <span>→</span></button><button class="subtle" id="clear" type="button">Clear</button></div><p class="error" id="error" role="alert" hidden></p>
+<details><summary>How to capture headers</summary><p>Open Developer Tools → Network, select a document request, then copy the response headers. Alternatively use the included local checker for an authorized HTTPS origin. Do not share cookies or credentials.</p><p><a href="https://github.com/Akashkonnoju/securelens" rel="noopener">Local checker & source code ↗</a></p></details>
+</section>
+<section class="panel results-panel" aria-labelledby="results-heading"><div class="panel-title"><div><p class="eyebrow">RESULTS</p><h2 id="results-heading">Audit overview</h2></div><button id="export" class="subtle" disabled type="button">↓ Export JSON</button></div>
+<div id="empty" class="empty"><div class="empty-symbol">◎</div><h3>Ready when you are.</h3><p>Paste response headers or load the example to see the findings.</p></div>
+<div id="results" hidden><div class="score-area"><div class="score-dial" id="dial"><div><strong id="score">0%</strong><span>CHECKS MET</span></div></div><div><h3 id="summary-title">Configuration coverage</h3><p id="summary-text" class="muted"></p><p class="small">Not a vulnerability rating or security certification.</p></div></div>
+<div class="metrics"><div><span>Met</span><strong class="green" id="met">0</strong></div><div><span>Review</span><strong class="amber" id="review">0</strong></div><div><span>Missing</span><strong class="red" id="missing">0</strong></div></div>
+<div class="finding-head"><h3>Configuration findings</h3><label class="sr-only" for="filter">Filter results</label><select id="filter"><option value="all">All checks</option><option value="attention">Needs attention</option><option value="met">Met</option></select></div><div id="findings"></div></div>
+</section></div>
+<section class="method" id="methodology"><h2>What SecureLens checks</h2><div class="method-grid"><article><span>01 / TRANSPORT</span><h3>HTTPS configuration</h3><p>Checks HSTS directives from the supplied response. The included local collector verifies HTTPS certificates separately.</p></article><article><span>02 / BROWSER</span><h3>Browser defenses</h3><p>Reviews CSP, framing restrictions and MIME-sniffing protection using transparent, explainable rules.</p></article><article><span>03 / PRIVACY</span><h3>Privacy controls</h3><p>Reviews referrer policy, browser permissions and observed cookie attributes. No cookie values are included in exported results.</p></article></div><p class="notice">This is a passive configuration review, not a penetration test. A missing header may be appropriate for a particular application. It cannot detect all vulnerabilities or certify a website as secure. <a href="https://secure-headers-project.owasp.org/response-headers/">OWASP guidance ↗</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers">MDN headers ↗</a></p></section>
+</main><footer><strong>SecureLens</strong><span>Open educational project · Built for defensive security</span><a href="https://github.com/Akashkonnoju/securelens">GitHub ↗</a></footer>
+</body></html>

@@ -1,0 +1,13 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {analyze,parseHeaders,demo}=require('../engine');
+test('good example meets seven heuristic checks',()=>{const r=analyze(demo.strong,'https');assert.equal(r.met,7);assert.equal(r.coverage,100);});
+test('mixed example finds gaps',()=>{const r=analyze(demo.mixed,'https');assert.equal(r.met,3);assert.equal(r.missing,3);assert.equal(r.review,1);});
+test('absence of cookies is not scored',()=>{const r=analyze('HTTP/2 200\nContent-Type: text/html','https');assert.equal(r.applicable,6);assert.equal(r.checks.at(-1).state,'not-observed');});
+test('case-insensitive names and CRLF',()=>{const r=analyze('HTTP/2 200\r\nX-CONTENT-TYPE-OPTIONS: NOSNIFF\r\n','https');assert.equal(r.checks.find(c=>c.id==='mime').state,'met');assert.equal(r.status,200);});
+test('report-only CSP is not enforced',()=>{const r=analyze("Content-Security-Policy-Report-Only: default-src 'self'",'https');assert.equal(r.checks.find(c=>c.id==='csp').state,'missing');});
+test('broad script sources require review',()=>{const r=analyze("Content-Security-Policy: default-src 'self'; script-src *",'https');assert.equal(r.checks.find(c=>c.id==='csp').state,'review');});
+test('HTTP HSTS and unknown scheme cannot be met',()=>{for(const s of ['http','unknown'])assert.equal(analyze('Strict-Transport-Security: max-age=31536000',s).checks[0].state,'review');});
+test('duplicate HSTS and MIME headers require review',()=>{const r=analyze('Strict-Transport-Security: max-age=31536000\nStrict-Transport-Security: max-age=0\nX-Content-Type-Options: nosniff\nX-Content-Type-Options: bad','https');assert.equal(r.checks[0].state,'review');assert.equal(r.checks.find(c=>c.id==='mime').state,'review');});
+test('repeated cookie fields checked without exporting secret values',()=>{const r=analyze('Set-Cookie: auth=SECRET123; Secure; HttpOnly; SameSite=Lax\nSet-Cookie: other=VALUE456; Secure','https');assert.equal(r.checks.at(-1).state,'review');assert.ok(!JSON.stringify(r).includes('SECRET123'));assert.ok(!JSON.stringify(r).includes('VALUE456'));});
+test('input validation and redirect chain rejection',()=>{for(const raw of ['', '<html>', 'HTTP/1.1 200 OK', 'HTTP/1.1 302\nLocation: https://example.com\nHTTP/2 200\nContent-Type: text/html','X: '+ 'a'.repeat(65536)])assert.throws(()=>parseHeaders(raw));});
