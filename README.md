@@ -2,6 +2,8 @@
 
 **A privacy-first HTTP response header configuration auditor.**
 
+[Open the live demo](https://akashkonnoju.github.io/securelens/)
+
 SecureLens helps developers understand common defensive website configuration controls. The public web app analyzes a single supplied response-header block entirely in the browser, without sending it to an API. An optional local Python collector makes one authenticated-by-TLS HTTPS HEAD request to an authorized origin. It does not crawl, follow redirects, send credentials, read body content, test exploits or perform port scanning.
 
 ## Features
